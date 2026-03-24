@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drama Movie Project</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.75);
+            --accent-soft: #e5f1ff; 
+            --text: #1d1d1f;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-window {
+            width: 90%;
+            max-width: 1000px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 35px;
+            border: 1px solid rgba(255,255,255,0.4);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.05);
+            padding: 40px;
+            position: relative;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .settings-btn {
+            background: rgba(0,0,0,0.05);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        /* КОНТЕЙНЕР ДЛЯ ОБЛОЖЕК */
+        .poster-grid {
+            height: 520px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .poster-wrapper {
+            position: absolute;
+            width: 180px;
+            height: 260px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: z-index 0.3s;
+        }
+
+        .poster {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            border-radius: 15px;
+            border: 4px solid white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: auto;
+        }
+
+        /* ИЕРАРХИЯ ПО ТВОЕМУ РИСУНКУ */
+        .wrap-titanic { transform: translateY(-120px); z-index: 1; }
+        .wrap-untouchable { transform: translate(-100px, 110px); z-index: 5; }
+        .wrap-green { transform: translate(100px, 110px); z-index: 5; }
+        .wrap-mile { transform: translateX(-175px); z-index: 10; }
+        .wrap-drive { transform: translateX(175px); z-index: 10; }
+        
+        /* Бойцовский клуб - ПРАВКА РАМКИ */
+        .wrap-fightclub { z-index: 20; }
+        .wrap-fightclub .poster { 
+            border-color: var(--accent-soft); 
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .poster-wrapper:hover { z-index: 100; }
+        .poster-wrapper:hover .poster { transform: scale(1.18); box-shadow: 0 20px 45px rgba(0,0,0,0.2); }
+
+        /* МОДАЛЬНОЕ ОКНО */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(15px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .card {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 35px;
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+            animation: openCard 0.4s ease-out;
+        }
+
+        @keyframes openCard { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .close { position: absolute; top: 20px; left: 20px; cursor: pointer; font-size: 24px; color: #ccc; }
+
+        .genre-box {
+            margin-top: 40px;
+            padding: 25px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .genre-box p { line-height: 1.6; font-size: 1.05rem; }
+
+        audio { width: 100%; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="app-window">
+    <header>
+        <h1 id="t-main">Movie Project: Drama</h1>
+        <button class="settings-btn" onclick="toggleLang()">⚙️ Settings / Настройки</button>
+    </header>
+
+    <div class="poster-grid">
+        <div class="poster-wrapper wrap-titanic">
+            <div class="poster" style="background-image: url('media/titanic.png')" onclick="openPop('titanic')"></div>
+        </div>
+        <div class="poster-wrapper wrap-untouchable">
+            <div class="poster" style="background-image: url('media/untouchable.png')" onclick="openPop('untouchable')"></div>
+        </div>
+        <div class="poster-wrapper wrap-green">
+            <div class="poster" style="background-image: url('media/green.png')" onclick="openPop('green')"></div>
+        </div>
+        <div class="poster-wrapper wrap-mile">
+            <div class="poster" style="background-image: url('media/mile.png')" onclick="openPop('mile')"></div>
+        </div>
+        <div class="poster-wrapper wrap-drive">
+            <div class="poster" style="background-image: url('media/drive.png')" onclick="openPop('drive')"></div>
+        </div>
+        <div class="poster-wrapper wrap-fightclub">
+            <div class="poster" style="background-image: url('media/fightclub.png')" onclick="openPop('fightclub')"></div>
+        </div>
+    </div>
+
+    <div class="genre-box">
+        <h2 id="t-genre-h">About Drama Genre</h2>
+        <p id="t-genre-p">
+            Drama is a category of narrative fiction. It focuses on the emotional and relational development of realistic characters. Drama films usually make us think about our own lives. It is a very deep and serious genre because it shows the real world and real human problems.
+        </p>
+    </div>
+</div>
+
+<div class="modal" id="win">
+    <div class="card">
+        <div class="close" onclick="closePop()">✕</div>
+        <h2 id="m-title">Title</h2>
+        <p id="m-desc">Description</p>
+        
+        <div id="m-extra" style="display:none;">
+            <hr style="opacity:0.1; margin:20px 0;">
+            <h4 id="t-music-h">Music: Pixies - Where Is My Mind?</h4>
+            <audio id="player" controls>
+                <source src="media/where is my mind.mp3" type="audio/mpeg">
+            </audio>
+            <p id="m-analysis" style="color:#666; font-size:15px; margin-top:15px;"></p>
+            <p id="m-role" style="font-weight:600; font-size:15px;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const data = {
+        en: {
+            main: "Movie Project: Drama",
+            genreH: "About Drama Genre",
+            genreP: "Drama is a category of narrative fiction. It focuses on the emotional and relational development of realistic characters. Drama films usually make us think about our own lives. It is a very deep and serious genre because it shows the real world and real human problems. Drama help us to understand feelings of other people and see the beauty in sad moments.",
+            musicH: "Music: Pixies - Where Is My Mind?",
+            fightclub: {
+                title: "Fight Club (1999)",
+                desc: "An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into something much, much more.",
+                analysis: "This song is very calm but a bit sad. It is used to show that the main hero is confused. The atmosphere is created by music to make us feel the drama and the chaos in the character's head.",
+                role: "Music is very important in films. It helps us understand the feelings of the actors. In drama movies, music makes the story more emotional and deep."
+            },
+            mile: { title: "8 Mile", desc: "A young rapper struggles with his life in Detroit and tries to succeed in music." },
+            untouchable: { title: "The Intouchables", desc: "A rich man becomes friends with his helper from a poor neighborhood." },
+            titanic: { title: "Titanic", desc: "A famous love story on a big ship that hits an iceberg." },
+            green: { title: "Green Book", desc: "A world-class pianist and his driver become friends during a concert tour." },
+            drive: { title: "Drive", desc: "A mysterious stuntman and driver gets into trouble with criminals." }
+        },
+        ru: {
+            main: "Проект: Драма",
+            genreH: "О жанре Драма",
+            genreP: "Драма — это серьезный genre кино, который фокусируется на эмоциях и отношениях персонажей. Такие фильмы заставляют нас задуматься о жизни и сопереживать героям. Это глубокое направление, показывающее реальные человеческие проблемы и то, как люди справляются с ними.",
+            musicH: "Музыка: Pixies - Where Is My Mind?",
+            fightclub: {
+                title: "Бойцовский клуб (1999)",
+                desc: "Обычный офисный работник и создатель мыла Тайлер Дерден создают подпольный бойцовский клуб.",
+                analysis: "Эта песня спокойная, но немного грустная. Она показывает, что главный герой запутался. Музыка создает атмосферу хаоса в голове персонажа.",
+                role: "Музыка очень важна в кино. Она помогает нам понять чувства актеров. В драмах музыка делает историю более глубокой."
+            },
+            mile: { title: "8 Миля", desc: "Молодой рэпер пытается выжить в Детройте и добиться успеха." },
+            untouchable: { title: "1+1", desc: "История о дружбе богатого аристократа и его помощника." },
+            titanic: { title: "Титаник", desc: "Знаменитая история любви на огромном корабле." },
+            green: { title: "Зеленая книга", desc: "Пианист и его водитель путешествуют по США и становятся друзьями." },
+            drive: { title: "Драйв", desc: "Таинственный водитель попадает в неприятности из-за криминала." }
+        }
+    };
+
+    let lang = 'en';
+
+    function toggleLang() {
+        lang = (lang === 'en') ? 'ru' : 'en';
+        document.getElementById('t-main').innerText = data[lang].main;
+        document.getElementById('t-genre-h').innerText = data[lang].genreH;
+        document.getElementById('t-genre-p').innerText = data[lang].genreP;
+        document.getElementById('t-music-h').innerText = data[lang].musicH;
+    }
+
+    function openPop(id) {
+        const m = data[lang][id];
+        document.getElementById('m-title').innerText = m.title;
+        document.getElementById('m-desc').innerText = m.desc;
+        const extra = document.getElementById('m-extra');
+        if(id === 'fightclub') {
+            extra.style.display = 'block';
+            document.getElementById('m-analysis').innerText = m.analysis;
+            document.getElementById('m-role').innerText = m.role;
+        } else {
+            extra.style.display = 'none';
+        }
+        document.getElementById('win').style.display = 'flex';
+    }
+
+    function closePop() {
+        document.getElementById('win').style.display = 'none';
+        document.getElementById('player').pause();
+    }
+
+    window.onclick = (e) => { if(e.target == document.getElementById('win')) closePop(); }
+</script>
+
+</body>
+</html>
